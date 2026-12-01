@@ -1,6 +1,6 @@
 # LGPD — Assistente de moderação, verificação de idade e partilha de tela
 
-Documento técnico-jurídico interno (equipe Mastersys) sobre os tratamentos de
+Documento técnico-jurídico interno (equipe Scale) sobre os tratamentos de
 dados pessoais introduzidos pelo assistente de moderação do Scale. Base: Lei
 13.709/2018 (LGPD). Spec de origem:
 `docs/superpowers/specs/2026-11-11-moderacao-assistente-design.md`.
@@ -179,14 +179,14 @@ internamente 15 dias para resposta.
 
 | Operação | Controlador | Operador | Categorias de titulares | Categorias de dados | Base legal | Retenção | Transferência internacional | Medidas |
 |---|---|---|---|---|---|---|---|---|
-| Verificação de idade | Mastersys (instância Scale) | — | Usuários logados | Data de nascimento, data da verificação | Art. 7, II e V | Até revogação/exclusão | Não | Rota autenticada, sem DTO, SQLite em volume |
-| Consentimento de partilha | Mastersys | — | Usuários logados | Data e versão do aceite | Art. 7, I | Até revogação/exclusão | Não | Enforcement no servidor, versionado |
-| Moderação de texto | Mastersys | Anthropic (só modo `claude`) | Usuários e convidados | Conteúdo de mensagem; evento (categoria, severidade, excerpt ≤ 120) | Art. 7, IX | `MODERATION_RETENTION_DAYS` (90) | Sim, só modo `claude` (art. 33) | Minimização, pseudônimo, rate limit, fail-open |
-| Amostragem de tela | Mastersys | Anthropic | Usuários logados maiores que compartilham | Quadro JPEG (transitório); evento sem excerpt | Art. 7, IX + 7, I | Quadro: 0; evento: 90 dias | Sim (art. 33) | Nunca persiste, 204 sem oráculo, balde 6/min |
-| Denúncia | Mastersys | — | Usuários e convidados (denunciante e denunciado) | Motivo, detalhes ≤ 300, ids internos | Art. 7, IX | 90 dias | Não | Balde 10/10 min, só na sala |
-| Export de privacidade | Mastersys | — | Usuários logados | Perfil e eventos próprios | Art. 18 | Não armazena | Não | Rota autenticada |
-| Configuração e auditoria de moderação | Mastersys | — | Administradores do sistema | Id e nome do admin, data, diff da configuração (chave de API só como `set`/`cleared`) | Art. 7, IX (legítimo interesse: segurança e prestação de contas) | Indefinida (a definir) | Não | Só admin (`ADMIN_EMAILS`), balde `adminSettings`, chave cifrada (AES-256-GCM) |
-| Gestão de administradores e lista de usuários | Mastersys | — | Usuários cadastrados (listados) e administradores (autores) | Lista: nome, @nome, e-mail **mascarado** (`ga***@dominio`), data de cadastro, papel. Auditoria: id e nome de quem concedeu/removeu e do alvo, ação, data | Art. 7, IX (legítimo interesse: administração e segurança do serviço, prestação de contas de quem tem acesso privilegiado) | Concessão: enquanto vigente (apagada com a conta). Auditoria: indefinida (a definir) | Não | Só admin (raiz `.env` ou concedido), balde `adminSettings`; e-mail completo nunca sai na lista; sem dados de moderação na lista; raiz não removível pela UI; ninguém remove o próprio papel; toda mudança auditada. Guia: `docs/administracao.md` |
+| Verificação de idade | Scale | — | Usuários logados | Data de nascimento, data da verificação | Art. 7, II e V | Até revogação/exclusão | Não | Rota autenticada, sem DTO, SQLite em volume |
+| Consentimento de partilha | Scale | — | Usuários logados | Data e versão do aceite | Art. 7, I | Até revogação/exclusão | Não | Enforcement no servidor, versionado |
+| Moderação de texto | Scale | Anthropic (só modo `claude`) | Usuários e convidados | Conteúdo de mensagem; evento (categoria, severidade, excerpt ≤ 120) | Art. 7, IX | `MODERATION_RETENTION_DAYS` (90) | Sim, só modo `claude` (art. 33) | Minimização, pseudônimo, rate limit, fail-open |
+| Amostragem de tela | Scale | Anthropic | Usuários logados maiores que compartilham | Quadro JPEG (transitório); evento sem excerpt | Art. 7, IX + 7, I | Quadro: 0; evento: 90 dias | Sim (art. 33) | Nunca persiste, 204 sem oráculo, balde 6/min |
+| Denúncia | Scale | — | Usuários e convidados (denunciante e denunciado) | Motivo, detalhes ≤ 300, ids internos | Art. 7, IX | 90 dias | Não | Balde 10/10 min, só na sala |
+| Export de privacidade | Scale | — | Usuários logados | Perfil e eventos próprios | Art. 18 | Não armazena | Não | Rota autenticada |
+| Configuração e auditoria de moderação | Scale | — | Administradores do sistema | Id e nome do admin, data, diff da configuração (chave de API só como `set`/`cleared`) | Art. 7, IX (legítimo interesse: segurança e prestação de contas) | Indefinida (a definir) | Não | Só admin (`ADMIN_EMAILS`), balde `adminSettings`, chave cifrada (AES-256-GCM) |
+| Gestão de administradores e lista de usuários | Scale | — | Usuários cadastrados (listados) e administradores (autores) | Lista: nome, @nome, e-mail **mascarado** (`ga***@dominio`), data de cadastro, papel. Auditoria: id e nome de quem concedeu/removeu e do alvo, ação, data | Art. 7, IX (legítimo interesse: administração e segurança do serviço, prestação de contas de quem tem acesso privilegiado) | Concessão: enquanto vigente (apagada com a conta). Auditoria: indefinida (a definir) | Não | Só admin (raiz `.env` ou concedido), balde `adminSettings`; e-mail completo nunca sai na lista; sem dados de moderação na lista; raiz não removível pela UI; ninguém remove o próprio papel; toda mudança auditada. Guia: `docs/administracao.md` |
 
 A configuração da moderação feita pelo painel de administração **nunca é
 oculta ao titular**: o estado efetivo é público (`GET /api/moderation/config`)

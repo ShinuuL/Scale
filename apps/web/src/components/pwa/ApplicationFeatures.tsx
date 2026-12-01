@@ -220,10 +220,10 @@ export function ApplicationFeatures() {
         {updateReady && <p role="status" className="max-w-prose py-2">{callActive ? 'Atualização pronta. Sua chamada continua; atualize depois de sair.' : 'Atualização pronta. Feche todas as janelas do Scale e abra novamente para aplicar.'}</p>}
       </details>
       {offerVisible && (installPrompt || iosManual) && (
-        <aside aria-label="Instalar o Scale" className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-4 right-4 z-40 mx-auto max-w-sm rounded-xl border border-white/10 bg-forest-900 p-4 text-sm text-slate-100 shadow-lg">
+        <aside aria-label="Instalar o Scale" className="pointer-events-none fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-4 right-4 z-40 mx-auto max-w-sm rounded-xl border border-white/10 bg-forest-900 p-4 text-sm text-slate-100 shadow-lg">
           <p className="font-medium">Instale o Scale no seu aparelho</p>
           {iosManual ? <IosInstallSteps /> : <p className="mt-1 text-slate-300">Abre em tela cheia, direto da tela inicial.</p>}
-          <div className="mt-3 flex flex-wrap justify-end gap-2">
+          <div className="pointer-events-auto mt-3 flex flex-wrap justify-end gap-2">
             <button type="button" className={actionClass} onClick={dismissOffer}>Agora não</button>
             {installPrompt && !iosManual && <button type="button" className={actionClass} onClick={() => void install()} disabled={busy}>Instalar</button>}
           </div>

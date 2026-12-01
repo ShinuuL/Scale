@@ -393,9 +393,15 @@ impl ScaleApp {
         ui.with_layout(Layout::top_down(Align::Center), |ui| {
             ui.add_space(10.0);
 
-            let response = icon_button(ui, 52.0, view_is_dms, 16, colors::TEXT_SECONDARY, "Mensagens diretas", |p, r, c| {
-                icons::messages(p, r, c)
-            });
+            let response = icon_button(
+                ui,
+                52.0,
+                view_is_dms,
+                16,
+                colors::TEXT_SECONDARY,
+                "Mensagens diretas",
+                icons::messages,
+            );
             if response.clicked() {
                 action = Some(RailAction::OpenDms);
             }
@@ -412,16 +418,28 @@ impl ScaleApp {
             }
 
             ui.add_space(4.0);
-            let response = icon_button(ui, 52.0, false, 16, colors::ONLINE, "Criar comunidade", |p, r, c| {
-                icons::plus(p, r, c)
-            });
+            let response = icon_button(
+                ui,
+                52.0,
+                false,
+                16,
+                colors::ONLINE,
+                "Criar comunidade",
+                icons::plus,
+            );
             if response.clicked() {
                 action = Some(RailAction::CreateCommunity);
             }
 
-            let response = icon_button(ui, 52.0, false, 16, colors::TEXT_SECONDARY, "Entrar em uma comunidade por convite", |p, r, c| {
-                icons::door_enter(p, r, c)
-            });
+            let response = icon_button(
+                ui,
+                52.0,
+                false,
+                16,
+                colors::TEXT_SECONDARY,
+                "Entrar em uma comunidade por convite",
+                icons::door_enter,
+            );
             if response.clicked() {
                 action = Some(RailAction::JoinInvite);
             }
@@ -706,9 +724,15 @@ impl ScaleApp {
                 let name = self.me.as_ref().map(|u| u.name.as_str()).unwrap_or("");
                 ui.label(RichText::new(name).color(colors::TEXT_PRIMARY));
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                    let response = icon_button(ui, 30.0, false, 6, colors::TEXT_MUTED, "Sair da conta", |p, r, c| {
-                        icons::logout(p, r, c)
-                    });
+                    let response = icon_button(
+                        ui,
+                        30.0,
+                        false,
+                        6,
+                        colors::TEXT_MUTED,
+                        "Sair da conta",
+                        icons::logout,
+                    );
                     if response.clicked() {
                         logout_clicked = true;
                     }
@@ -1147,9 +1171,15 @@ impl ScaleApp {
                     ui.add_space(4.0);
                     ui.horizontal(|ui| {
                         ui.label(RichText::new(&link).color(colors::ACCENT));
-                        if icon_button(ui, 28.0, false, 6, colors::TEXT_SECONDARY, "Copiar link", |p, r, c| {
-                            icons::copy(p, r, c)
-                        })
+                        if icon_button(
+                            ui,
+                            28.0,
+                            false,
+                            6,
+                            colors::TEXT_SECONDARY,
+                            "Copiar link",
+                            icons::copy,
+                        )
                         .clicked()
                         {
                             ctx.send_cmd(egui::OutputCommand::CopyText(link.clone()));

@@ -121,6 +121,18 @@ describe('optional application features', () => {
     render(<ApplicationFeatures />);
     expect(screen.queryByRole('complementary', { name: 'Instalar o Scale' })).not.toBeInTheDocument();
   });
+  it('lets clicks pass through the install offer except on its buttons', () => {
+    const ua = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Version/17.0 Mobile/15E148 Safari/604.1';
+    Object.defineProperty(navigator, 'userAgent', { configurable: true, value: ua });
+    onTestFinished(() => { Reflect.deleteProperty(navigator, 'userAgent'); });
+    render(<ApplicationFeatures />);
+    const offer = screen.getByRole('complementary', { name: 'Instalar o Scale' });
+    expect(offer.className).toContain('pointer-events-none');
+    const actions = screen.getByRole('button', { name: 'Agora não' }).parentElement!;
+    expect(actions.className).toContain('pointer-events-auto');
+    fireEvent.click(screen.getByRole('button', { name: 'Agora não' }));
+    expect(screen.queryByRole('complementary', { name: 'Instalar o Scale' })).not.toBeInTheDocument();
+  });
   it('hides installation when already running standalone', () => {
     vi.stubGlobal('matchMedia', (query: string) => ({ matches: query === '(display-mode: standalone)', media: query, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
     render(<ApplicationFeatures />);

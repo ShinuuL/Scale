@@ -51,6 +51,16 @@ pub fn token_file_path() -> Option<std::path::PathBuf> {
     config_dir().map(|d| d.join("token"))
 }
 
+/// Caminho do log de inicialização (falhas silenciosas no Windows).
+pub fn log_path() -> Option<std::path::PathBuf> {
+    config_dir().map(|d| d.join("startup.log"))
+}
+
+/// Caminho do relatório do `--selftest`.
+pub fn report_path() -> Option<std::path::PathBuf> {
+    config_dir().map(|d| d.join("selftest.json"))
+}
+
 /// Valida e normaliza a origin digitada.
 ///
 /// - `https` sempre aceito

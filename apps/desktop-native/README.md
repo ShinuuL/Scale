@@ -33,8 +33,38 @@ A primeira tela é o login por e-mail/senha. O JWT vai para o keyring do SO
 ```bash
 cargo build
 cargo test
-cargo clippy -- -D warnings
+cargo clippy --all-targets -- -D warnings
 ```
+
+### Validação automatizada (`--selftest`)
+
+O binário tem um modo sem janela que exercita as rotas usadas pela interface
+contra um servidor Scale e grava um relatório:
+
+```bash
+# backend local (porta 4100)
+scale-desktop.exe --selftest http://localhost:4100
+```
+
+O relatório fica em `%APPDATA%\codecoffee\Scale\config\selftest.json`
+(`~/.config/Scale/selftest.json` no Linux). O processo encerra com `0` se todos
+os checks passarem, `1` se algum falhar e `2` se a origin for inválida. Cada
+execução cria duas contas temporárias com `@nome` único; o relatório registra
+só nome do check, resultado e detalhe — nunca token, senha ou e-mail.
+
+Checks: health, cadastro/login/sessão/refresh, listar e criar comunidade e
+canal, enviar e ler mensagem, criar/visualizar/aceitar convite, ver membros,
+pedido/aceite de amizade, DM enviar/histórico e sair da comunidade.
+
+## Diagnóstico de inicialização
+
+Se o app não abrir, o motivo fica em `startup.log` na pasta de configuração
+(`%APPDATA%\codecoffee\Scale\config\startup.log` no Windows). O release
+também mostra uma caixa de erro nativa com o motivo da falha. O log registra
+apenas etapas do startup e panics — nunca token, e-mail ou segredos.
+
+O renderer OpenGL (`glow`) é usado de propósito: o `wgpu` padrão do eframe 0.37
+falha em máquinas sem driver Vulkan/DX12 e encerrava o app sem janela.
 
 ## Ícone
 

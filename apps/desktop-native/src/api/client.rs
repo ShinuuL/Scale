@@ -25,6 +25,44 @@ pub enum ApiError {
 
 pub type Result<T> = std::result::Result<T, ApiError>;
 
+// Envelopes reais do servidor: as rotas respondem `{ communities: [...] }`,
+// `{ community: ... }`, `{ message: ... }` etc. A UI continua consumindo os
+// tipos "simples" — a conversão fica aqui, na borda HTTP.
+#[derive(serde::Deserialize)]
+struct CommunitiesPayload {
+    communities: Vec<CommunitySummary>,
+}
+
+#[derive(serde::Deserialize)]
+struct CommunityPayload {
+    community: CommunityInner,
+}
+
+#[derive(serde::Deserialize)]
+struct ChannelPayload {
+    channel: Channel,
+}
+
+#[derive(serde::Deserialize)]
+struct InvitePayload {
+    invite: InviteCreated,
+}
+
+#[derive(serde::Deserialize)]
+struct ChannelMessagePayload {
+    message: ChannelMessage,
+}
+
+#[derive(serde::Deserialize)]
+struct DirectMessagePayload {
+    message: DirectMessage,
+}
+
+#[derive(serde::Deserialize)]
+struct DirectHistoryPayload {
+    messages: Vec<DirectMessage>,
+}
+
 fn map_status(status: reqwest::StatusCode, body: String) -> ApiError {
     if status.as_u16() == 401 {
         ApiError::Unauthorized
@@ -34,7 +72,7 @@ fn map_status(status: reqwest::StatusCode, body: String) -> ApiError {
 }
 
 /// Extrai `token=<jwt>` do header Set-Cookie (primeiro cookie com esse nome).
-fn extract_token(resp: &reqwest::Response) -> Option<String> {
+pub(crate) fn extract_token(resp: &reqwest::Response) -> Option<String> {
     for value in resp.headers().get_all(SET_COOKIE).iter() {
         let Ok(s) = value.to_str() else { continue };
         for part in s.split(';') {
@@ -171,7 +209,8 @@ impl Api {
         if let Some(before) = before {
             path.push_str(&format!("?before={}", url::form_urlencoded::byte_serialize(before.as_bytes()).next().unwrap_or("")));
         }
-        self.get(origin, token, &path).await
+        let payload: DirectHistoryPayload = self.get(origin, token, &path).await?;
+        Ok(payload.messages)
     }
 
     /// `POST /api/dm/:userId/messages {content}`.
@@ -182,14 +221,18 @@ impl Api {
         user_id: &str,
         content: &str,
     ) -> Result<DirectMessage> {
-        self.post(origin, token, &format!("/api/dm/{user_id}/messages"), &json!({ "content": content })).await
+        let payload: DirectMessagePayload = self
+            .post(origin, token, &format!("/api/dm/{user_id}/messages"), &json!({ "content": content }))
+            .await?;
+        Ok(payload.message)
     }
 
     // ---- comunidades (Fase 1) ----
 
     /// `GET /api/communities` — minhas comunidades.
     pub async fn communities(&self, origin: &str, token: &str) -> Result<Vec<CommunitySummary>> {
-        self.get(origin, token, "/api/communities").await
+        let payload: CommunitiesPayload = self.get(origin, token, "/api/communities").await?;
+        Ok(payload.communities)
     }
 
     /// `GET /api/communities/:id` — detalhe (canais + membros + meu cargo).
@@ -209,7 +252,14 @@ impl Api {
         token: &str,
         name: &str,
     ) -> Result<CommunitySummary> {
-        self.post(origin, token, "/api/communities", &json!({ "name": name })).await
+        let payload: CommunityPayload = self
+            .post(origin, token, "/api/communities", &json!({ "name": name }))
+            .await?;
+        Ok(CommunitySummary {
+            id: payload.community.id,
+            name: payload.community.name,
+            role: CommunityRole::Owner,
+        })
     }
 
     /// `POST /api/communities/:id/channels {name, kind}`.
@@ -221,13 +271,15 @@ impl Api {
         name: &str,
         kind: ChannelKind,
     ) -> Result<Channel> {
-        self.post(
-            origin,
-            token,
-            &format!("/api/communities/{community_id}/channels"),
-            &json!({ "name": name, "kind": kind }),
-        )
-        .await
+        let payload: ChannelPayload = self
+            .post(
+                origin,
+                token,
+                &format!("/api/communities/{community_id}/channels"),
+                &json!({ "name": name, "kind": kind }),
+            )
+            .await?;
+        Ok(payload.channel)
     }
 
     /// `GET /api/channels/:id/messages?cursor&limit` — histórico paginado.
@@ -254,13 +306,15 @@ impl Api {
         channel_id: &str,
         content: &str,
     ) -> Result<ChannelMessage> {
-        self.post(
-            origin,
-            token,
-            &format!("/api/channels/{channel_id}/messages"),
-            &json!({ "content": content }),
-        )
-        .await
+        let payload: ChannelMessagePayload = self
+            .post(
+                origin,
+                token,
+                &format!("/api/channels/{channel_id}/messages"),
+                &json!({ "content": content }),
+            )
+            .await?;
+        Ok(payload.message)
     }
 
     /// `POST /api/communities/:id/invites {expiresIn, maxUses?}`.
@@ -271,13 +325,15 @@ impl Api {
         community_id: &str,
         expires_in: ExpiresIn,
     ) -> Result<InviteCreated> {
-        self.post(
-            origin,
-            token,
-            &format!("/api/communities/{community_id}/invites"),
-            &json!({ "expiresIn": expires_in }),
-        )
-        .await
+        let payload: InvitePayload = self
+            .post(
+                origin,
+                token,
+                &format!("/api/communities/{community_id}/invites"),
+                &json!({ "expiresIn": expires_in }),
+            )
+            .await?;
+        Ok(payload.invite)
     }
 
     /// `POST /api/invites/preview {code}`.

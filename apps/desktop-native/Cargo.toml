@@ -1,13 +1,15 @@
 [package]
 name = "scale-desktop"
-version = "0.1.2"
+version = "0.1.4"
 edition = "2021"
 description = "Cliente desktop nativo do Scale: comunidades, canais de texto e mensagens diretas"
 publish = false
 
 [dependencies]
 egui = "0.37"
-eframe = "0.37"
+# glow e o renderer mais compativel no Windows: wgpu (default) falha em
+# maquinas sem driver Vulkan/DX12 e o app sai sem janela nem mensagem.
+eframe = { version = "0.37", features = ["glow"] }
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "time"] }
 reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json"] }
 tokio-tungstenite = { version = "0.30", features = ["rustls-tls-webpki-roots"] }
